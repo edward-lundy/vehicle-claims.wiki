@@ -61,7 +61,7 @@ Small categorical groups containing no paid claims created potential separation 
 
 Separation can cause ordinary Logistic Regression coefficients to become extremely large or prevent the model from obtaining finite coefficient estimates.
 
-Our shared preprocessing removed the small problematic groups, which contained 64 policies in total.
+Our shared preprocessing removed the small problematic groups, which contained 64 policies in the training data
 
 ## 3. Model Training
 
@@ -110,6 +110,8 @@ The following table summarizes the odds ratios reported in our analysis.
 | Bus | 0.57 | 43% lower claim odds |
 | Motorcycle | 0.15 | 85% lower claim odds |
 
+![Logistic Regression Odds Ratios](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/plots/logit_odds_ratios.png?raw=true) 
+
 Taxi and fare-paying passenger usage were compared against private usage. Bus and motorcycle vehicle types were compared against automobiles.
 
 The reported coefficients for these predictors had p-values below 0.001.
@@ -155,6 +157,12 @@ The final Logistic Regression model achieved the following results on the shared
 | ROC-AUC | 0.778 | 0.500 |
 | PR-AUC | 0.209 | 0.083 |
 | Top-10% claim capture | 28.7% | 10.0% |
+
+![Logistic Regression ROC Curve](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/plots/roc_curve.png?raw=true)
+
+![Logistic Regression Precision-Recall Curve](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/plots/pr_curve.png?raw=true)
+
+![Logistic Regression Cumulative Gain Chart](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/plots/gain_chart.png?raw=true)
 
 ### ROC-AUC
 
@@ -218,6 +226,21 @@ Logistic Regression successfully identified useful relationships between vehicle
 The model achieved a ROC-AUC of 0.778 and captured approximately 28.7% of all claims within the highest-risk 10% of policies.
 
 Its combination of interpretability and predictive performance makes it a useful approach for insurance claim risk analysis.
+
+## Code and Figures
+
+- [Logistic Regression GitHub Branch](https://github.com/edward-lundy/vehicle-claims/tree/angel-logistic-regression)
+- [Shared data loading, features, time split, and evaluation functions (utils.py)](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/utils.py)
+- [Logistic regression model and coefficient table (step3_logistic.py)](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/step3_logistic.py)
+- [Odds ratios and odds ratio chart (step4_odds.py)](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/step4_odds.py)
+- [Test-set evaluation: ROC-AUC, PR-AUC, top-10% capture, and charts (step5_evaluate.py)](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/step5_evaluate.py)
+
+Figures:
+
+- [Odds Ratios](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/plots/logit_odds_ratios.png)
+- [ROC Curve](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/plots/roc_curve.png)
+- [Precision-Recall Curve](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/plots/pr_curve.png)
+- [Cumulative Gain Chart](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/plots/gain_chart.png)
 
 ---
 
