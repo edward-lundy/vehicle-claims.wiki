@@ -111,6 +111,22 @@ The project source code, notebooks, data files, and supporting materials are mai
 - [Cumulative Gains Curve](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_gains_curve.png)
 - [Premium-Removal Experiment](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_premium_comparison.png)
 
+### Logistic Regression Implementation
+
+[Logistic Regression Development Branch](https://github.com/edward-lundy/vehicle-claims/tree/angel-logistic-regression)
+
+- [Shared data loading, features, time split, and evaluation functions (utils.py)](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/utils.py)
+- [Logistic regression model and coefficient table (step3_logistic.py)](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/step3_logistic.py)
+- [Odds ratio analysis (step4_odds.py)](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/step4_odds.py)
+- [Test-set evaluation (step5_evaluate.py)](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/step5_evaluate.py)
+
+### Supporting Logistic Regression Visualizations
+
+- [Odds Ratios](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/plots/logit_odds_ratios.png)
+- [ROC Curve](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/plots/roc_curve.png)
+- [Precision-Recall Curve](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/plots/pr_curve.png)
+- [Cumulative Gains Curve](https://github.com/edward-lundy/vehicle-claims/blob/angel-logistic-regression/plots/gain_chart.png)
+
 ## 6. Team Contributions
 
 ### Edward
