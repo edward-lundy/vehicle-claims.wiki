@@ -4,7 +4,7 @@
 
 Random Forest was selected as our second machine learning model to investigate whether a more flexible classification algorithm could improve insurance claim prediction compared with Logistic Regression.
 
-Random Forest can capture nonlinear relationships and interactions between variables without requiring these relationships to be explicitly specified before training.
+Random Forest can capture nonlinear relationships and interactions between variables without requiring these relationships to be explicitly specified before training. For example, a decision tree can apply different vehicle age thresholds depending on the type of vehicle being insured.
 
 The Random Forest development, hyperparameter tuning, feature importance analysis, and premium-removal experiment were conducted by Ziyad.
 
@@ -30,6 +30,10 @@ We selected Random Forest for several reasons:
 - It does not require numerical feature standardization.
 - It provides methods for analyzing feature importance.
 - It supports class weighting for imbalanced datasets.
+
+For our insurance dataset, we wanted to investigate whether the relationship between vehicle characteristics and claim risk changes depending on other policy characteristics.
+
+For example, vehicle age may have a different relationship with claim risk for motorcycles than for automobiles. Random Forest can learn these conditional relationships through its decision tree splits.
 
 Our main goal was to determine whether these advantages would produce better predictive performance than Logistic Regression.
 
@@ -77,6 +81,8 @@ This approach allowed us to evaluate different model configurations without usin
 
 The validation dataset consisted primarily of shorter-duration policies because of the policy end-date restrictions.
 
+Policies overlapping the validation cutoff were excluded from this tuning experiment to reduce the possibility of using claim outcomes that would not have been known at the beginning of the validation period.
+
 ## 5. Hyperparameter Tuning
 
 We investigated three important Random Forest hyperparameters.
@@ -118,9 +124,11 @@ Although two configurations achieved approximately 0.825 after rounding, the sel
 
 The improvement was small, suggesting that several of the tested configurations performed similarly.
 
+The configuration with the highest average precision was not the same as the configuration with the highest ROC-AUC. This illustrates how different evaluation metrics can favor different model settings.
+
 ## 6. Final Random Forest Configuration
 
-The final Random Forest model used the following settings:
+The final configuration for the original Random Forest model was:
 
 ```python
 RandomForestClassifier(
@@ -146,6 +154,8 @@ Balanced subsample weighting was used because policies resulting in paid claims 
 This setting calculates class weights separately for each bootstrap sample, increasing the influence of the minority claim class.
 
 The random state was fixed to improve reproducibility.
+
+The n_jobs parameter was set to -1 to allow the model to use all available processor cores during training.
 
 ## 7. Original Random Forest Performance
 
@@ -187,7 +197,13 @@ A random ranking has an expected ROC-AUC of 0.5, while perfect ranking has an RO
 
 Our original Random Forest achieved a testing ROC-AUC of approximately 0.7725, demonstrating substantially better discrimination than random ranking.
 
-[View ROC Curve](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_roc_curve.png)
+This means that a randomly selected policy with a paid claim has approximately a 77.25% chance of receiving a higher risk score than a randomly selected policy without a paid claim, with half credit for tied scores.
+
+ROC-AUC was particularly useful because our objective was to rank policies by risk rather than classify every policy using a single decision threshold.
+
+![Random Forest ROC Curve](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_roc_curve.png?raw=true)
+
+*Figure 1. ROC curve for the original Random Forest model, achieving a test ROC-AUC of 0.7725.*
 
 ## 9. Precision-Recall Analysis
 
@@ -201,7 +217,13 @@ The original Random Forest achieved an average precision score of approximately 
 
 This exceeded the testing claim prevalence of approximately 0.0834, which represents the expected precision level of random ranking.
 
-[View Precision-Recall Curve](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_pr_curve.png)
+Precision-recall analysis was useful because a model can achieve high overall classification accuracy simply by predicting no claim for every policy.
+
+Our average precision result demonstrates that the model contains useful information for identifying the minority claim class.
+
+![Precision-Recall Curve](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_pr_curve.png?raw=true)
+
+*Figure 2. Precision-recall curve showing an average precision score of 0.1989.*
 
 ## 10. Permutation Feature Importance
 
@@ -209,7 +231,11 @@ To investigate which predictors contributed most to model performance, we calcul
 
 Permutation importance works by randomly rearranging the values of one predictor across observations while keeping all other predictors unchanged.
 
-The trained model is then evaluated again using the modified dataset.
+For example, when evaluating premium, we randomly rearranged premium values among testing policies while leaving vehicle type, insured value, vehicle usage, and actual claim outcomes unchanged.
+
+This disrupts the original relationship between premium and the other information associated with each policy.
+
+The trained model is then evaluated again using the modified dataset without retraining.
 
 If the model's ROC-AUC decreases substantially, the shuffled predictor is considered important to the model's predictive performance.
 
@@ -242,13 +268,17 @@ One possible explanation is that the insurance premium already reflects informat
 
 However, permutation importance does not establish causation or indicate whether increasing a predictor increases or decreases claim risk.
 
-[View Permutation Feature Importance Graph](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_feature_importance.png)
+![Permutation Feature Importance](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_feature_importance.png?raw=true)
+
+*Figure 3. Mean decrease in ROC-AUC after randomly shuffling each predictor. Premium was the most important feature, with a mean decrease of 0.0842.*
 
 ## 11. Why We Used Permutation Importance
 
 Random Forest also provides a built-in impurity-based feature importance measure.
 
 However, impurity-based importance can favor continuous predictors or categorical predictors with many possible splitting points.
+
+This is relevant to our dataset because numerical variables such as premium and insured value have many possible values, while variables such as insurance type have fewer categories.
 
 Permutation importance evaluates how disrupting a feature affects predictive performance on evaluation observations.
 
@@ -261,6 +291,8 @@ One limitation is that correlated predictors may contain overlapping information
 Since premium was the most important predictor, we conducted an additional experiment to investigate how well Random Forest could perform without access to insurance pricing information.
 
 We removed premium from the training and testing feature sets and retrained the model using the same selected hyperparameters.
+
+This allowed us to investigate whether other vehicle and policy characteristics could provide useful predictions independently of the existing premium.
 
 ### Results
 
@@ -276,7 +308,11 @@ Although premium was the most important individual predictor, the model retained
 
 This suggests that other variables, such as insured value, vehicle type, and vehicle usage, contain useful and potentially overlapping information about claim risk.
 
-[View Premium-Removal Comparison](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_premium_comparison.png)
+This experiment is relevant because a model intended to help determine insurance premiums may need to operate before the final premium has been established.
+
+![Premium-Removal Experiment](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_premium_comparison.png?raw=true)
+
+*Figure 4. Random Forest performance with and without premium. ROC-AUC decreased from 0.7725 to 0.7634 after retraining without premium.*
 
 ## 13. Permutation Importance Versus Feature Removal
 
@@ -297,7 +333,9 @@ When premium was shuffled, the existing model could not adapt to the disrupted i
 
 When premium was removed and the model was retrained, it could learn alternative patterns using the remaining predictors.
 
-This helps explain why the decrease in performance was smaller in the feature-removal experiment.
+For example, the retrained model could place greater emphasis on insured value, vehicle type, or vehicle usage instead of using premium.
+
+This is a possible explanation for why the decrease in performance was smaller in the feature-removal experiment.
 
 The two experiments also used different evaluation sample sizes, so their numerical decreases should not be interpreted as directly equivalent measurements.
 
@@ -309,15 +347,21 @@ The visualization was limited to the first few levels to make the decision rules
 
 One example tree first separated motorcycle policies from other vehicle types.
 
-Subsequent splits considered additional features, including whether a vehicle was a bus and the age of motorcycles.
+For non-motorcycle policies, the next split examined whether the vehicle was a bus.
 
-This illustrates how decision trees can learn conditional relationships between predictors.
+For motorcycle policies, the next split examined whether the vehicle age was less than or equal to 2.5 years.
 
-For example, the model may evaluate vehicle age differently depending on vehicle type.
+This provides a specific example of how Random Forest can learn conditional relationships between predictors. Rather than applying the same vehicle age rule to every policy, this individual tree applies different decision rules depending on vehicle type.
+
+An ordinary Logistic Regression model without interaction terms does not directly represent this type of conditional relationship between vehicle type and vehicle age.
 
 However, an individual tree does not represent the complete Random Forest, and these decision rules do not independently establish nonlinear relationships in the underlying population.
 
-[View Example Decision Tree](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_example_tree.png)
+The small performance difference between Random Forest and Logistic Regression also suggests that the additional flexibility did not provide a substantial predictive advantage in our experiments.
+
+![Example Random Forest Decision Tree](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_example_tree.png?raw=true)
+
+*Figure 5. An individual decision tree from the trained Random Forest, illustrating conditional splits involving vehicle type and vehicle age. Only the first few levels are displayed.*
 
 ## 15. Cumulative Gains Analysis
 
@@ -331,9 +375,17 @@ The original model captured approximately 26.20% of all paid claims within the h
 
 Random selection would be expected to capture approximately 10% of claims at the same review budget.
 
-This represents a lift of approximately 2.62.
+This represents a lift of approximately:
 
-[View Cumulative Gains Curve](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_gains_curve.png)
+26.20 / 10 = 2.62
+
+In practical terms, reviewing approximately 31,764 of the highest-ranked testing policies would identify 6,942 actual paid claims.
+
+This demonstrates that the model can concentrate claim risk within a relatively small portion of the testing dataset.
+
+![Random Forest Cumulative Gains Curve](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_gains_curve.png?raw=true)
+
+*Figure 6. The original Random Forest captured 26.20% of actual claims within the highest-risk 10% of policies, compared with 10% expected from random selection.*
 
 ## 16. Final Shared Model Comparison
 
@@ -351,7 +403,17 @@ The final comparison used 317,518 testing policies.
 
 Random Forest's ROC-AUC increased from approximately 0.773 to 0.781 when evaluated using the shared feature set.
 
-This demonstrates the importance of feature selection and suggests that previous claim history and other differences in the shared features provide useful predictive information.
+This represents an improvement of:
+
+0.781 - 0.773 = 0.008
+
+The difference between Random Forest and Logistic Regression when using the same features was:
+
+0.781 - 0.778 = 0.003
+
+This suggests that feature selection provided a larger improvement in our experiments than switching between the two modeling algorithms.
+
+Previous claim history and other differences in the shared features appear to provide useful predictive information.
 
 Because the entire feature set changed, the improvement cannot be attributed exclusively to previous claim history.
 
@@ -360,6 +422,8 @@ The final Random Forest achieved slightly higher ROC-AUC and PR-AUC than Logisti
 The observed differences were small, indicating that the additional complexity of Random Forest did not produce a substantial predictive advantage in our experiments.
 
 We did not conduct a formal statistical equivalence test.
+
+Given the similar observed performance, Logistic Regression was preferred because its coefficients and odds ratios provide more directly interpretable results.
 
 ## 17. Limitations
 
@@ -375,7 +439,13 @@ Although Random Forest demonstrated useful predictive performance, several limit
 - Balanced class weighting may affect probability calibration.
 - The model is less directly interpretable than Logistic Regression.
 
+The original Random Forest achieved a higher validation ROC-AUC than testing ROC-AUC. Because the validation dataset primarily contained shorter-duration policies, it may not have been fully representative of the testing population.
+
+Additionally, while our example decision tree demonstrates conditional splitting, we did not conduct a dedicated analysis to establish the strength of nonlinear relationships across the dataset.
+
 Future work could include additional hyperparameter configurations, multiple chronological validation periods, probability calibration, partial dependence plots, and more detailed interaction analysis.
+
+A controlled experiment removing only previous claim history would also help determine how much that particular feature contributes to predictive performance.
 
 ## 18. Conclusion
 
@@ -391,13 +461,23 @@ However, its predictive advantage over Logistic Regression was small.
 
 Overall, our results suggest that informative features may be more important than increasing model complexity for this particular prediction problem.
 
+Although Random Forest provided useful feature importance results and examples of conditional decision rules, Logistic Regression offered similar ranking performance with greater interpretability.
+
 ## Implementation
 
 The original Random Forest notebook and experimental visualizations are available in the following branch:
 
-[Ziyad's Random Forest GitHub Branch](https://github.com/edward-lundy/vehicle-claims/tree/ziyad-random-forest)
+- [Ziyad's Random Forest GitHub Branch](https://github.com/edward-lundy/vehicle-claims/tree/ziyad-random-forest)
+- [Random Forest Notebook](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/random_forest.ipynb)
 
-[Random Forest Notebook](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/random_forest.ipynb)
+### Supporting Visualizations
+
+- [ROC Curve](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_roc_curve.png)
+- [Precision-Recall Curve](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_pr_curve.png)
+- [Permutation Feature Importance](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_feature_importance.png)
+- [Premium-Removal Experiment](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_premium_comparison.png)
+- [Example Decision Tree](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_example_tree.png)
+- [Cumulative Gains Curve](https://github.com/edward-lundy/vehicle-claims/blob/ziyad-random-forest/rf_gains_curve.png)
 
 ---
 
