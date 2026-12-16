@@ -131,17 +131,11 @@ The project source code, notebooks, data files, and supporting materials are mai
 
 ### Ziyad
 
-- Random Forest implementation
-- Feature preparation
-- Chronological validation
-- Hyperparameter tuning
-- Random Forest performance evaluation
-- Permutation feature importance
-- Premium-removal experiment
-- Decision tree visualization
-- ROC and precision-recall analysis
-- Cumulative gains analysis
-- Model comparison and interpretation
+- Random Forest development and implementation.
+- Feature engineering, chronological validation, and hyperparameter tuning.
+- Model evaluation using ROC-AUC, precision-recall, and cumulative gains analysis.
+- Permutation feature importance and premium-removal experiment.
+- Decision tree visualization, model comparison, and interpretation of results.
 
 All team members contributed to the development, interpretation, and presentation of the final project.
 
